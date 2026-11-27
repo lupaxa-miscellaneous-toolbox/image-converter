@@ -10,11 +10,7 @@ from .convert import SUPPORTED_FORMATS, convert_image
 from .exceptions import ImageConverterError, InputError
 
 
-def build_destination(
-    source: Path,
-    output: Path | None,
-    output_format: str | None,
-) -> Path:
+def build_destination(source: Path, output: Path | None, output_format: str | None) -> Path:
     """Resolve the output path from an explicit path or ``--format``."""
     if output is not None:
         return output.expanduser().resolve()
@@ -39,26 +35,9 @@ def parse_arguments(argv: list[str] | None = None) -> argparse.Namespace:
         formatter_class=argparse.RawDescriptionHelpFormatter,
     )
     parser.add_argument("input", type=Path, help="Input image.")
-    parser.add_argument(
-        "output",
-        type=Path,
-        nargs="?",
-        help="Output image. Optional when --format is used.",
-    )
-    parser.add_argument(
-        "-f",
-        "--format",
-        choices=sorted(SUPPORTED_FORMATS),
-        help="Output format. The output name is the input name with this suffix.",
-    )
-    parser.add_argument(
-        "-q",
-        "--quality",
-        type=int,
-        default=90,
-        metavar="1-100",
-        help="JPEG and WebP quality from 1 to 100. Default: 90.",
-    )
+    parser.add_argument("output", type=Path, nargs="?", help="Output image. Optional when --format is used.")
+    parser.add_argument("-f", "--format", choices=sorted(SUPPORTED_FORMATS), help="Output format. The output name is the input name with this suffix.")
+    parser.add_argument("-q", "--quality", type=int, default=90, metavar="1-100", help="JPEG and WebP quality from 1 to 100. Default: 90.")
     return parser.parse_args(argv)
 
 
@@ -76,9 +55,7 @@ def main(argv: list[str] | None = None) -> int:
         if args.output is not None and args.format is not None:
             requested_suffix = f".{args.format.lower()}"
             if destination.suffix.lower() != requested_suffix:
-                raise InputError(
-                    f"the output filename extension does not match --format {args.format}."
-                )
+                raise InputError(f"the output filename extension does not match --format {args.format}.")
 
         destination.parent.mkdir(parents=True, exist_ok=True)
         convert_image(source, destination, args.quality)

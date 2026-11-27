@@ -15,12 +15,7 @@ def _cairo_works() -> bool:
     try:
         import cairosvg
 
-        png = cairosvg.svg2png(
-            bytestring=(
-                b'<svg xmlns="http://www.w3.org/2000/svg" width="8" height="8">'
-                b'<rect width="8" height="8" fill="red"/></svg>'
-            )
-        )
+        png = cairosvg.svg2png(bytestring=(b'<svg xmlns="http://www.w3.org/2000/svg" width="8" height="8"><rect width="8" height="8" fill="red"/></svg>'))
     except Exception:
         return False
     return bool(png)
@@ -40,11 +35,7 @@ def test_svg_to_png(svg_source: Path, tmp_path: Path) -> None:
 
 
 @pytest.mark.skipif(not _cairo_works(), reason="native Cairo / cairosvg unavailable")
-def test_cli_svg_to_jpeg(
-    svg_source: Path,
-    tmp_path: Path,
-    capsys: pytest.CaptureFixture[str],
-) -> None:
+def test_cli_svg_to_jpeg(svg_source: Path, tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
     """The CLI rasterises SVG to JPEG."""
     destination = tmp_path / "logo.jpeg"
     assert main([str(svg_source), str(destination)]) == 0

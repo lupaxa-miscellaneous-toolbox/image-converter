@@ -11,12 +11,7 @@ from xml.etree import ElementTree
 import pytest
 from PIL import Image
 
-from lupaxa.image_converter.convert import (
-    CAIRO_DEPENDENCY_ERROR,
-    _convert_raster_to_svg,
-    _save_raster,
-    convert_image,
-)
+from lupaxa.image_converter.convert import CAIRO_DEPENDENCY_ERROR, _convert_raster_to_svg, _save_raster, convert_image
 from lupaxa.image_converter.exceptions import InputError
 
 
@@ -124,11 +119,7 @@ def test_other_raster_modes_and_png_output(tmp_path: Path) -> None:
         assert image.format == "PNG"
 
 
-def test_svg_rasterise_is_wrapped(
-    svg_source: Path,
-    tmp_path: Path,
-    monkeypatch: pytest.MonkeyPatch,
-) -> None:
+def test_svg_rasterise_is_wrapped(svg_source: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     """SVG conversion uses cairosvg output and reports rasteriser failures."""
     buffer = io.BytesIO()
     Image.new("RGBA", (16, 16), (10, 20, 30, 128)).save(buffer, format="PNG")
@@ -177,11 +168,7 @@ def test_svg_rasterise_is_wrapped(
         convert_image(svg_source, tmp_path / "logo.gif", 90)
 
 
-def test_missing_cairosvg_is_an_input_error(
-    svg_source: Path,
-    tmp_path: Path,
-    monkeypatch: pytest.MonkeyPatch,
-) -> None:
+def test_missing_cairosvg_is_an_input_error(svg_source: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     """A missing cairosvg install is reported as an input error."""
     monkeypatch.delitem(sys.modules, "cairosvg", raising=False)
     real_import = __import__

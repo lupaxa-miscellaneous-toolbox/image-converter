@@ -11,10 +11,7 @@ from PIL import Image
 from lupaxa.image_converter.cli import main
 
 
-def test_format_flag_writes_beside_input(
-    png_source: Path,
-    capsys: pytest.CaptureFixture[str],
-) -> None:
+def test_format_flag_writes_beside_input(png_source: Path, capsys: pytest.CaptureFixture[str]) -> None:
     """``--format`` replaces the input suffix."""
     assert main([str(png_source), "--format", "webp"]) == 0
     destination = png_source.with_suffix(".webp")
@@ -39,11 +36,7 @@ def test_explicit_output_creates_parents(png_source: Path, tmp_path: Path) -> No
         assert image.format == "JPEG"
 
 
-def test_format_must_match_output_suffix(
-    png_source: Path,
-    tmp_path: Path,
-    capsys: pytest.CaptureFixture[str],
-) -> None:
+def test_format_must_match_output_suffix(png_source: Path, tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
     """``--format`` and the output suffix have to agree."""
     destination = tmp_path / "photo.jpg"
     assert main([str(png_source), str(destination), "--format", "png"]) == 1
@@ -64,19 +57,13 @@ def test_directory_input(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> 
     assert "not a file" in capsys.readouterr().err
 
 
-def test_requires_output_or_format(
-    png_source: Path,
-    capsys: pytest.CaptureFixture[str],
-) -> None:
+def test_requires_output_or_format(png_source: Path, capsys: pytest.CaptureFixture[str]) -> None:
     """The command needs an output path or ``--format``."""
     assert main([str(png_source)]) == 1
     assert "--format" in capsys.readouterr().err
 
 
-def test_bad_quality_is_an_error(
-    png_source: Path,
-    capsys: pytest.CaptureFixture[str],
-) -> None:
+def test_bad_quality_is_an_error(png_source: Path, capsys: pytest.CaptureFixture[str]) -> None:
     """Quality outside 1-100 is reported on stderr."""
     assert main([str(png_source), "--format", "jpg", "--quality", "0"]) == 1
     assert "quality" in capsys.readouterr().err
@@ -93,11 +80,7 @@ def test_module_entrypoint(png_source: Path, monkeypatch: pytest.MonkeyPatch) ->
     """``python -m lupaxa.image_converter`` runs the CLI."""
     import runpy
 
-    monkeypatch.setattr(
-        sys,
-        "argv",
-        ["image-converter", str(png_source), "--format", "gif"],
-    )
+    monkeypatch.setattr(sys, "argv", ["image-converter", str(png_source), "--format", "gif"])
     with pytest.raises(SystemExit) as caught:
         runpy.run_module("lupaxa.image_converter", run_name="__main__")
     assert caught.value.code == 0

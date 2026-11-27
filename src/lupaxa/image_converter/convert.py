@@ -13,9 +13,7 @@ from PIL import Image, UnidentifiedImageError
 from .exceptions import InputError
 
 SUPPORTED_FORMATS: Final[frozenset[str]] = frozenset({"jpg", "jpeg", "png", "gif", "webp", "svg"})
-SUPPORTED_SUFFIXES: Final[frozenset[str]] = frozenset(
-    f".{format_name}" for format_name in SUPPORTED_FORMATS
-)
+SUPPORTED_SUFFIXES: Final[frozenset[str]] = frozenset(f".{format_name}" for format_name in SUPPORTED_FORMATS)
 JPEG_SUFFIXES: Final[frozenset[str]] = frozenset({".jpg", ".jpeg"})
 _MIME_TYPES: Final[dict[str, str]] = {
     ".jpg": "image/jpeg",
@@ -25,9 +23,7 @@ _MIME_TYPES: Final[dict[str, str]] = {
     ".webp": "image/webp",
 }
 CAIRO_DEPENDENCY_ERROR: Final[str] = (
-    "SVG input requires cairosvg and the native Cairo library. "
-    "Install with: python -m pip install cairosvg; "
-    "macOS: brew install cairo; Debian/Ubuntu: apt install libcairo2"
+    "SVG input requires cairosvg and the native Cairo library. Install with: python -m pip install cairosvg; macOS: brew install cairo; Debian/Ubuntu: apt install libcairo2"
 )
 
 
@@ -86,12 +82,7 @@ def _flatten_for_jpeg(image: Image.Image) -> Image.Image:
 def _save_raster(image: Image.Image, destination: Path, quality: int) -> None:
     suffix = destination.suffix.lower()
     if suffix in JPEG_SUFFIXES:
-        _flatten_for_jpeg(image).save(
-            destination,
-            format="JPEG",
-            quality=quality,
-            optimize=True,
-        )
+        _flatten_for_jpeg(image).save(destination, format="JPEG", quality=quality, optimize=True)
         return
     if suffix == ".png":
         image.save(destination, format="PNG", optimize=True)
